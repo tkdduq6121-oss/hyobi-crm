@@ -418,13 +418,65 @@
     .btn.small,button.btn.small,a.btn-call{padding:8px 11px;}
     .ms-row{flex-wrap:wrap;}
   }
+  /* ---------- 하루 일정 카드 (휴대폰 첫 화면·대시보드) ---------- */
+  .stat-value,.dc-time,.dr-time{font-variant-numeric:tabular-nums;}
+  .dc{display:flex;gap:14px;background:var(--surface-1);border:1px solid var(--border);border-left:5px solid var(--k,var(--series-1));border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;align-items:flex-start;}
+  .dc:hover{border-color:var(--k,var(--series-1));} .dc:focus-visible,.dr:focus-visible{outline:2px solid var(--series-1);outline-offset:2px;}
+  .dc-time{font-size:20px;font-weight:800;letter-spacing:-.5px;width:58px;flex-shrink:0;line-height:1.25;}
+  .dc-main{flex:1;min-width:0;}
+  .dc-name{font-size:18px;font-weight:700;line-height:1.3;overflow-wrap:anywhere;} .dc-name small{font-size:13px;font-weight:400;color:var(--text-secondary);}
+  .dc-work{font-size:14.5px;color:var(--text-secondary);margin-top:3px;overflow-wrap:anywhere;}
+  .dc-memo{font-size:13px;color:var(--muted);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .dc-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;} .dc-tags:empty{display:none;}
+  .dc-tag{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--ring);color:var(--text-secondary);}
+  .dc-tag.next{background:var(--series-1);color:#fff;} .dc-tag.due{background:none;border:1px solid currentColor;color:var(--critical);} .dc-tag.st-done{color:var(--good);} .dc-tag.st-cancel,.dc-tag.st-noshow{color:var(--critical);} .dc-tag.st-delayed,.dc-tag.st-retake{color:var(--warning);}
+  .dc-act{display:flex;flex-direction:column;gap:8px;flex-shrink:0;}
+  .dc-act a,.dc-act button{display:flex;align-items:center;justify-content:center;min-width:46px;min-height:44px;border-radius:12px;border:1px solid var(--border);background:var(--page-plane);color:var(--text-primary);font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;padding:0 8px;}
+  .dc.is-next{border-color:var(--series-1);box-shadow:0 0 0 1px var(--series-1);}
+  .dc.is-off{background:none;} .dc.is-off .dc-time,.dc.is-off .dc-name{color:var(--muted);} .dc.is-cancel .dc-name{text-decoration:line-through;}
+  .dr{display:flex;gap:10px;align-items:baseline;padding:10px 2px;border-top:1px solid var(--border);cursor:pointer;font-size:14.5px;}
+  .dr:first-of-type{border-top:none;} .dr-time{font-weight:700;width:46px;flex-shrink:0;} .dr-day{width:62px;flex-shrink:0;color:var(--text-secondary);font-size:13px;}
+  .dr-main{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .dr-main span{color:var(--text-secondary);font-size:13.5px;} .dr.is-off{color:var(--muted);}
+  .day-big{font-size:24px;font-weight:800;letter-spacing:-.6px;line-height:1.2;}
+  .day-sum{font-size:14px;color:var(--text-secondary);margin-top:4px;} .day-sum b{color:var(--text-primary);font-size:16px;}
+  .day-none{padding:26px 14px;text-align:center;color:var(--text-secondary);font-size:15px;border:1px dashed var(--border-strong);border-radius:14px;margin-bottom:10px;}
+  .hero{padding:18px 20px;} .hero-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px;}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:22px;}
+  .hero-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;align-items:start;} .hero-cards .dc{margin:0;} .hero-cards .day-none{margin:0;grid-column:1/-1;}
+  .hero-next h3{margin:0 0 4px;} @media (max-width:1100px){ .hero-grid{grid-template-columns:minmax(0,1fr);} }
+  tr.wb-now>.wb-time{background:var(--series-1);color:#fff;font-weight:700;} tr.wb-now>td{border-top:2px solid var(--series-1);}
+  .demo-bar{background:var(--warning);color:#fff;text-align:center;font-size:13px;font-weight:700;padding:7px 10px;}
+  .role-staff #moneyToggle,.role-staff #nav [data-view=accounting],.role-staff #nav [data-view=io]{display:none!important;}
+  .only-phone{display:none;}
+  @media (max-width:760px){
+    .only-phone{display:block;}
+    .sidebar nav button[data-view=calendar]{order:-1;} .sidebar nav button[data-view=dash]{order:1;} .sidebar nav button[data-view=accounting]{order:2;} .sidebar nav button[data-view=settings]{order:3;}
+    .sidebar nav button[data-view=io]{display:none;}
+    .sidebar nav button{font-size:12px;min-height:52px;} .sidebar nav button svg{width:22px;height:22px;}
+    .on-day .topbar{display:none;} .on-day main#app.wide{padding-top:calc(10px + env(safe-area-inset-top));padding-left:14px;padding-right:14px;}
+    .seg.tabbar{border:none;background:var(--ring);border-radius:12px;padding:3px;margin:0 0 12px;} .seg.tabbar button{flex:1;border:none;border-radius:10px;padding:9px 0;font-size:14px;text-align:center;}
+    .seg.tabbar button.active{background:var(--surface-1);box-shadow:0 1px 3px rgba(0,0,0,.15);}
+    .ph-head{display:flex;align-items:center;gap:8px;} .ph-head>button{width:44px;height:44px;border:none;border-radius:12px;background:var(--ring);color:var(--text-primary);font-size:22px;flex-shrink:0;}
+    .on-day.sync-err .topbar{display:flex;}
+    .ph-date{color:var(--text-primary);font-size:inherit;position:relative;flex:1;min-width:0;text-align:center;} .ph-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;}
+    .ph-rel{display:block;font-size:13px;font-weight:700;color:var(--series-1);}
+    .ph-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0;} .ph-week button{border:none;background:none;border-radius:12px;padding:6px 0 7px;color:var(--text-primary);min-height:58px;}
+    .ph-week small{display:block;font-size:12px;color:var(--text-secondary);} .ph-week b{display:block;font-size:17px;line-height:1.3;} .ph-week i{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--series-1);height:14px;}
+    .ph-week .t b{color:var(--series-1);} .ph-week .on{background:var(--series-1);} .ph-week .on *{color:#fff!important;}
+    .ph-sumrow{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;min-height:36px;}
+    .ph-sec{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:14px 0;} .ph-sec h3{margin:0 0 6px;font-size:16px;} .ph-sec>summary{font-size:15px;font-weight:600;min-height:28px;cursor:pointer;} .ph-sec .sidebar-box{border:none;padding:12px 0 0;margin:0;box-shadow:none;}
+    .ph-sec .todo-line{font-size:15px;min-height:46px;} .ph-sec .todo-line input[type=checkbox]{width:24px;height:24px;}
+    .fab{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:450;border:none;border-radius:28px;background:var(--series-1);color:#fff;font-size:16px;font-weight:700;padding:0 20px;height:54px;box-shadow:0 4px 14px rgba(0,0,0,.28);}
+    .on-day main#app.wide{padding-bottom:calc(150px + env(safe-area-inset-bottom));}
+    .dc{padding:14px 12px;gap:10px;}
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head>
 <body>
 <div id="loginOverlay" style="position:fixed;inset:0;background:var(--page-plane);display:none;align-items:center;justify-content:center;z-index:1000;">
   <form id="loginForm" class="panel" style="width:320px;max-width:90vw;">
-    <h2 style="margin:0 0 4px;font-size:18px;">효비스튜디오 고객관리</h2>
+    <h2 style="margin:0 0 4px;font-size:18px;"><span class="app-name">고객관리</span></h2>
     <p class="muted" style="margin:0 0 16px;">로그인 후 이용할 수 있습니다.</p>
     <div id="kakaoNote" class="note" style="display:none;margin-bottom:12px;">카카오톡 안에서는 로그인이 유지되지 않을 수 있습니다. <a>기본 브라우저로 열기</a></div>
     <div class="field" style="margin-bottom:10px;"><label>이메일</label><input type="email" id="loginEmail" name="username" autocomplete="username" autocapitalize="none" required></div>
@@ -436,7 +488,7 @@
 <div id="faceOverlay" style="position:fixed;inset:0;background:var(--page-plane);display:none;align-items:center;justify-content:center;z-index:1100;">
   <div class="panel" style="width:320px;max-width:90vw;text-align:center;">
     <div style="font-size:40px;">🔒</div>
-    <h2 style="margin:4px 0 16px;font-size:18px;">효비스튜디오 고객관리</h2>
+    <h2 style="margin:4px 0 16px;font-size:18px;"><span class="app-name">고객관리</span></h2>
     <button class="btn" id="faceBtn" style="width:100%;padding:13px;"></button>
     <div id="faceMsg" class="muted" style="color:var(--critical);margin:10px 0;min-height:16px;"></div>
     <button class="backbtn" id="facePwBtn" style="margin:0;">비밀번호로 로그인</button>
@@ -492,8 +544,12 @@
    5MB 한도를 넘어 저장이 실패하는 경우가 생겼다 — 이 경우 신규 고객 추가를 포함해 거의 모든
    동작에서 "저장 중 오류" 알림이 뜬다. IndexedDB는 한도가 훨씬 크므로 여기로 옮기고,
    기존 localStorage에 데이터가 남아있으면 최초 실행 시 자동으로 옮겨준다. */
+/* 업체별로 다른 값은 여기 한 곳에만 둔다. multi: 여러 업체가 한 서버를 나눠 쓰는 판매용 */
+const APP = { studio:'효비스튜디오', multi:false, url:'https://nbsqoinmmopsbvhqywci.supabase.co', key:'sb_publishable_Mnz7uFGbwFjV13D3oGPdtw_A7JrY9eM' };
+const DEMO = /[?&]demo\b/.test(location.search) || !APP.url;
+let studio = null; /* 판매용: {id,name,role,paid_until,active} */
 const STORAGE_KEY = 'crm_hyobi_v1';
-const IDB_NAME = 'crm_hyobi_idb';
+const IDB_NAME = APP.multi ? 'crm_studio_idb' : 'crm_hyobi_idb';
 const IDB_STORE = 'kv';
 /* 고객 구분(카테고리) 기본값 - blankState()가 바로 아래에서 이 값을 쓰기 때문에 최상단에 선언 */
 const DEFAULT_CATEGORIES = ['상담','만삭','신생아','성장','돌','재구매','취소'];
@@ -547,8 +603,8 @@ function normalizeState(raw){
    Supabase 프로젝트 값으로 반드시 채워 넣어야 동작한다 (Project Settings > API 에서 확인).
    IndexedDB는 완전히 버리지 않고 "최근 백업 사본"으로 계속 남겨서, 인터넷이 잠깐 끊기거나
    최초 이전(마이그레이션) 시에 사용한다. */
-const SUPABASE_URL = 'https://nbsqoinmmopsbvhqywci.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_Mnz7uFGbwFjV13D3oGPdtw_A7JrY9eM';
+const SUPABASE_URL = APP.url;
+const SUPABASE_ANON_KEY = APP.key;
 const SUPABASE_ROW_ID = 'main';
 /* 휴대폰이 잠들었다 깨어나면 응답이 영영 안 오는 요청이 생길 수 있어, 30초가 지나면 끊고 다시 시도하게 한다 */
 function fetchWithTimeout(url, opt){
@@ -556,11 +612,12 @@ function fetchWithTimeout(url, opt){
   const ac = new AbortController(), t = setTimeout(()=>ac.abort(), 30000);
   return fetch(url, Object.assign({}, opt, {signal:ac.signal})).finally(()=>clearTimeout(t));
 }
-const sb = (typeof supabase!=='undefined' && /^https:\/\//.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length>20)
+const sb = (!DEMO && typeof supabase!=='undefined' && /^https:\/\//.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length>20)
   ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global:{ fetch: fetchWithTimeout } })
   : null;
 
 function setSyncStatus(text, isError){
+  document.body.classList.toggle('sync-err', !!isError); /* 휴대폰 일정 화면은 제목줄을 숨기므로, 저장 문제가 있을 때만 다시 보여준다 */
   /* syncStatusM: 휴대폰 화면의 제목 아래 표시 */
   ["syncStatus","syncStatusM"].forEach(id=>{
     const el = document.getElementById(id);
@@ -584,7 +641,7 @@ function showApp(){
 const SYNC_KEY = 'crm_hyobi_sync_v2';
 const LIST_KINDS = ['contracts','schedules','records','products','incomes','expenses'];
 const MAP_KINDS = ['customers','dayMemos'];
-const SYNC_POLL_MS = 3000; /* PC와 휴대폰이 몇 초 안에 서로 맞춰지도록 */
+const SYNC_POLL_MS = APP.multi ? 10000 : 3000; /* PC와 휴대폰이 몇 초 안에 서로 맞춰지도록 */
 const SYNC_CHUNK = 200;
 let syncBase = new Map();     /* "종류|id" → {kind,id,data,text} : 마지막으로 서버와 맞춘 내용 */
 let syncCursor = 0;           /* 여기까지의 서버 변경을 받았다 */
@@ -758,9 +815,30 @@ async function pullChanges(){
   syncCursor = cursor;
   return changed;
 }
+/* 한 기기에서 다른 업체로 로그인해도 자료가 섞이지 않도록 업체마다 따로 보관한다 */
+function syncKey(){ return APP.multi ? SYNC_KEY+':'+(studio?studio.id:'none') : SYNC_KEY; }
+function legacyData(){ return APP.multi ? Promise.resolve(null) : idbGet(STORAGE_KEY).catch(()=>null); }
+function isStaff(){ return !!studio && studio.role!=='owner'; }
+/* 로그인한 계정이 어느 업체 소속인지 서버에 묻는다. 인터넷이 끊겼을 때만 마지막으로 확인한 값을 쓴다 */
+async function loadStudio(){
+  const { data:sess } = await sb.auth.getSession();
+  const cacheKey = 'crm_studio_'+(sess.session ? sess.session.user.id : '');
+  let cached = null; try{ cached = JSON.parse(lsGet(cacheKey)||'null'); }catch(e){}
+  const { data, error } = await sb.rpc('my_studio');
+  studio = error ? cached : (data||null);
+  if(!error) lsSet(cacheKey, data ? JSON.stringify(data) : '');
+  document.body.classList.toggle('role-staff', isStaff());
+  if(studio) return true;
+  state = blankState(); syncBase = new Map();
+  if(error){ setSyncStatus('⚠ 서버 연결 실패 - 연결 후 새로고침하세요', true); return false; }
+  if(cached) await idbSet(SYNC_KEY+':'+cached.id, null).catch(()=>{});
+  await sb.auth.signOut({ scope:'local' }); showLogin();
+  document.getElementById('loginError').textContent = '아직 업체에 연결되지 않은 계정입니다. 담당자에게 문의해 주세요.';
+  return false;
+}
 function persistLocal(){
   const base = []; syncBase.forEach(b=>base.push([b.kind, b.id, b.data]));
-  return idbSet(SYNC_KEY, { state, base, cursor:syncCursor, bulkDeleteOk:syncBulkDeleteOk })
+  return idbSet(syncKey(), { state, base, cursor:syncCursor, bulkDeleteOk:syncBulkDeleteOk })
     .catch(e=>console.error('로컬 보관 실패', e));
 }
 function restoreLocal(saved){
@@ -773,6 +851,7 @@ function restoreLocal(saved){
 function describeSyncError(e){
   if(e && e.guard) return '⛔ '+e.message;
   if(isSetupMissing(e)) return '⚠ 서버 준비 필요 - supabase_setup.sql 을 실행하세요';
+  if(e && e.code==='42501') return '⛔ 저장 안 됨 - 권한이 없거나 이용 기간이 끝났습니다';
   return '⚠ 저장 대기 중 - 서버 연결 실패, 자동으로 다시 시도합니다';
 }
 function isSetupMissing(e){ return !!e && ['PGRST205','PGRST202','42P01','42883'].includes(e.code); }
@@ -854,7 +933,8 @@ async function afterLogin(opts){
   if(syncPromise) await syncPromise;
   showApp();
   setSyncStatus('동기화 중...');
-  const saved = (opts && opts.discardLocal) ? null : await idbGet(SYNC_KEY).catch(()=>null);
+  if(APP.multi && !(await loadStudio())) return;
+  const saved = (opts && opts.discardLocal) ? null : await idbGet(syncKey()).catch(()=>null);
   if(saved && saved.state && Array.isArray(saved.base)) restoreLocal(saved);
   else { state = blankState(); syncBase = new Map(); syncCursor = 0; syncBulkDeleteOk = false; }
   syncReady = false; syncPending = false; syncStale = false;
@@ -863,7 +943,7 @@ async function afterLogin(opts){
     syncReady = true;
     if(syncCursor===0){
       /* 서버가 완전히 비어 있다 → 이 PC에 예전 데이터가 있으면 보여주고, 올릴지는 사용자가 정한다 */
-      const old = await idbGet(STORAGE_KEY).catch(()=>null);
+      const old = await legacyData();
       if(old && Object.keys(old.customers||{}).length){
         state = normalizeState(old);
         render();
@@ -875,7 +955,7 @@ async function afterLogin(opts){
   }catch(e){
     console.error(e);
     if(isSetupMissing(e)){
-      const old = await idbGet(STORAGE_KEY).catch(()=>null);
+      const old = await legacyData();
       if(!saved && old) state = normalizeState(old);
       render();
       setSyncStatus(describeSyncError(e), true);
@@ -883,7 +963,7 @@ async function afterLogin(opts){
       return;
     }
     if(!saved){
-      const old = await idbGet(STORAGE_KEY).catch(()=>null);
+      const old = await legacyData();
       if(old) state = normalizeState(old);
       render();
       setSyncStatus('⚠ 서버 연결 실패 - 이 PC의 옛 백업을 표시 중 (저장 안 됨, 연결 후 새로고침하세요)', true);
@@ -895,6 +975,7 @@ async function afterLogin(opts){
   syncNow();
 }
 async function initStorage(){
+  if(DEMO){ startDemo(); return; }
   if(!sb){
     document.getElementById('app').innerHTML = '<div class="panel" style="margin:20px;">서버 연결 기능을 불러오지 못했습니다. Claude 미리보기가 아닌 Edge나 크롬에서 열고, 인터넷 연결을 확인한 뒤 새로고침해 주세요.</div>';
     showApp();
@@ -910,6 +991,7 @@ async function initStorage(){
 function save(){
   formTouched = false;
   if(!sb) return;
+  if(studio && !studio.active){ setSyncStatus('⛔ 저장 안 됨 - 이용 기간이 끝나 보기와 내보내기만 됩니다', true); return; }
   if(!syncActive){ setSyncStatus('⛔ 저장 안 됨 - 가져오기에서 엑셀을 먼저 넣거나, 새로고침해 주세요', true); return; }
   /* 비정상적인 대량 삭제라면 이 기기에도 남기지 않는다 - 새로고침하면 정상 데이터로 돌아온다 */
   try{ collectChanges(); }catch(e){ console.error(e); setSyncStatus(describeSyncError(e), true); return; }
@@ -1080,7 +1162,7 @@ function importRows(type, rows){
 }
 
 /* ===================== 라우팅/렌더 ===================== */
-let currentView='dash';
+let currentView = isPhone() ? 'calendar' : 'dash'; /* 휴대폰은 일정부터 보여준다 */
 let currentCustKey=null;
 let calYear, calMonth;
 { const d=new Date(); calYear=d.getFullYear(); calMonth=d.getMonth(); }
@@ -1126,6 +1208,7 @@ function goToCustomer(key, tab, ctx){
   }
 }
 function setView(v){
+  if(isStaff() && ['accounting','io'].includes(v)) v = 'dash';
   if(v!=='detail') cleanupAbandonedDraft();
   /* PC에서 고객목록은 목록과 고객정보를 나란히 보여준다 (보던 고객, 없으면 맨 위 고객) */
   if(v==='customers' && custLayout==='split' && !isNarrow()){
@@ -1134,15 +1217,16 @@ function setView(v){
   }
   const leftSettings = currentView==='settings' && v!=='settings';
   currentView=v;
-  const navKey = v==='detail' ? 'customers' : v;
-  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active', b.dataset.view===navKey));
-  document.getElementById('pageTitle').textContent = VIEW_TITLES[v]||'';
   render();
   if(leftSettings) syncNow();
 }
 function render(){
   formTouched = false; syncStale = false;
   applyStatusLabels();
+  const navKey = currentView==='detail' ? 'customers' : currentView;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active', b.dataset.view===navKey));
+  document.getElementById('pageTitle').textContent = VIEW_TITLES[currentView]||'';
+  document.body.classList.toggle('on-day', currentView==='calendar' && scheduleTab==='staff' && isPhone());
   const app = document.getElementById('app');
   app.classList.toggle('wide', ['dash','customers','detail','calendar','ledger'].includes(currentView));
   if(currentView==='dash') app.innerHTML = renderDash();
@@ -1453,11 +1537,11 @@ function renderDash(){
   const counts = months.map(m=>byMonth[m.key]||0);
 
   const recentRecords = [...state.records].sort((a,b)=> (b.date||'').localeCompare(a.date||'')).slice(0,6);
-  const todaySch = state.schedules.filter(s=>normDateStr(s.date)===todayStr).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
   const thisMonthAcct = monthlyAcctSeries(new Date().getFullYear())[new Date().getMonth()];
 
   return `
   ${faceOffer()}
+  ${renderHero()}
   ${renderTodo()}
   <div class="money-bar"><button class="btn secondary small" id="moneyToggle">${hideMoney?'👁 매출 보기':'🙈 매출 숨기기'}</button></div>
   <div class="stat-row">
@@ -1488,10 +1572,6 @@ function renderDash(){
     ${barChart(months, counts)}
   </div>
   <div class="grid">
-    <div class="panel">
-      <h3>오늘 일정 (${esc(todayStr)})</h3>
-      ${todaySch.length? todaySch.map(s=>`<div class="listitem${s.custKey?' clickable':''}" ${s.custKey?`data-key="${esc(s.custKey)}"`:''}><div class="meta">${esc(s.time)} · ${s.type&&s.type!=='일반'?'📷 '+esc(s.type)+' · ':''}${esc(s.custName)}</div>${esc(s.title)}</div>`).join('') : '<div class="muted">오늘 등록된 일정이 없습니다.</div>'}
-    </div>
     <div class="panel">
       <h3>최근 상담기록</h3>
       ${recentRecords.length? recentRecords.map(r=>`<div class="listitem${r.custKey?' clickable':''}" ${r.custKey?`data-key="${esc(r.custKey)}"`:''}><div class="meta">${esc(r.date)} · ${esc(r.custName)}</div>${esc(r.memo||r.visitReason)}</div>`).join('') : '<div class="muted">상담기록이 없습니다.</div>'}
@@ -2489,6 +2569,8 @@ function addDays(d,n){ const r=new Date(d); r.setDate(r.getDate()+n); return r; 
 function weekDates(start){ const arr=[]; for(let i=0;i<7;i++) arr.push(addDays(start,i)); return arr; }
 
 function renderScheduleView(){
+  if(isPhone()) return `<div class="tabbar seg no-print">${[['staff','하루'],['week','주간'],['month','월간']].map(([k,l])=>`<button data-st="${k}" class="${scheduleTab===k?'active':''}">${l}</button>`).join('')}</div>
+  ${scheduleTab==='week' ? renderWeekBoard() : scheduleTab==='staff' ? renderPhoneDay() : renderMonthBoard()}`;
   return `
   <div class="panel no-print">
     <div class="tabbar" style="margin:0;">
@@ -2590,13 +2672,15 @@ function isTmSchedule(s){ return /T\s?M|티엠/i.test(`${s.title||''} ${s.type||
 function renderStaffBoard(){
   const { ds, list, cols, colOf } = dayBoard(staffDay);
   const slots = timeSlots();
+  const hm = `${pad2(new Date().getHours())}:${pad2(new Date().getMinutes())}`;
+  const nowSlot = ds===fmtDate(new Date()) ? slots.filter(t=>t<=hm).pop() : '';
   const head = '<tr><th class="wb-corner">작업담당</th>' + cols.map(st=>`<th>${esc(st)}</th>`).join('') + '</tr>';
   const cellsFor = (rows, slot)=> cols.map(st=>
     `<td class="wb-cell" data-date="${ds}" data-time="${slot}" data-manager="${esc(st)}">${rows.filter(s=>colOf.get(s.id)===st)
       .map(s=>schedBlock(s,{showTime: (s.time||'').trim()!==slot})).join('')}</td>`).join('');
 
   let bodyRows = slots.map(slot=>
-    `<tr><td class="wb-time">${slot}</td>${cellsFor(list.filter(s=>slotBucket(s.time)===slot), slot)}</tr>`).join('');
+    `<tr class="${slot===nowSlot?'wb-now':''}"><td class="wb-time">${slot}</td>${cellsFor(list.filter(s=>slotBucket(s.time)===slot), slot)}</tr>`).join('');
   /* 시각 없는 TM은 왼쪽 "오늘의 스케줄"에만 나온다. 그 밖에 시각이 없거나 표 시간을 벗어난 일정은 빠지지 않게 맨 아래에 둔다. */
   const unset = list.filter(s=>slotBucket(s.time)==='unset' && !(isTmSchedule(s) && boardMinutes(s)===null));
   bodyRows += `<tr class="wb-unset-row"><td class="wb-time">시간미정</td>${cellsFor(unset, '')}</tr>`;
@@ -2617,7 +2701,7 @@ function renderStaffBoard(){
         </div>
       </div>
       <div class="panel">
-        ${isPhone() ? agendaHtml(ds) : `<div class="tablewrap"><table class="wb-table wb-staff" style="min-width:${60+cols.length*108}px;"><thead>${head}</thead><tbody>${bodyRows}</tbody></table></div>`}
+        ${`<div class="tablewrap"><table class="wb-table wb-staff" style="min-width:${60+cols.length*108}px;"><thead>${head}</thead><tbody>${bodyRows}</tbody></table></div>`}
         ${renderLegend()}
       </div>
       <div class="editor-wrap">${renderEditorPanel()}</div>
@@ -3616,6 +3700,7 @@ function renderSettings(){
   const strayCat = computeStrayCategories();
   const sched = scheduleSettings();
   return `
+  ${studioSettings()}
   ${faceSettings()}
   <div class="panel nc-panel blue">
     <span class="section-badge blue">☁ 서버 동기화</span>
@@ -4221,11 +4306,11 @@ function schedLabel(s){
 /* ---------- 문자 문구 ----------
    실제 발송은 하지 않는다. 문구를 만들어 복사하거나 휴대폰의 문자 앱을 열어 주고, 보낸 뒤 상담기록에 남길 수 있다. */
 const DEFAULT_SMS_TEMPLATES = [
-  {key:'booked',  label:'예약 안내', text:'[효비스튜디오] {이름} 고객님, {날짜} {시간} {촬영} 촬영이 예약되었습니다. 변경이 필요하시면 미리 연락 부탁드립니다. 감사합니다.'},
-  {key:'remind',  label:'촬영 전 안내', text:'[효비스튜디오] {이름} 고객님, {날짜} {시간} {촬영} 촬영 예정입니다. 시간에 맞춰 뵙겠습니다. 감사합니다.'},
-  {key:'season',  label:'촬영 시기 안내', text:'[효비스튜디오] {이름} 고객님, 안녕하세요. {촬영} 촬영 시기가 다가와 연락드립니다. 원하시는 날짜를 알려주시면 예약 도와드리겠습니다.'},
-  {key:'finish',  label:'완성 안내', text:'[효비스튜디오] {이름} 고객님, 맡기신 사진이 완성되었습니다. 편하신 시간에 방문해 주세요. 감사합니다.'},
-  {key:'balance', label:'잔금 안내', text:'[효비스튜디오] {이름} 고객님, 남은 금액은 {잔금}원입니다. 확인 부탁드립니다. 감사합니다.'},
+  {key:'booked',  label:'예약 안내', text:'[{상호}] {이름} 고객님, {날짜} {시간} {촬영} 촬영이 예약되었습니다. 변경이 필요하시면 미리 연락 부탁드립니다. 감사합니다.'},
+  {key:'remind',  label:'촬영 전 안내', text:'[{상호}] {이름} 고객님, {날짜} {시간} {촬영} 촬영 예정입니다. 시간에 맞춰 뵙겠습니다. 감사합니다.'},
+  {key:'season',  label:'촬영 시기 안내', text:'[{상호}] {이름} 고객님, 안녕하세요. {촬영} 촬영 시기가 다가와 연락드립니다. 원하시는 날짜를 알려주시면 예약 도와드리겠습니다.'},
+  {key:'finish',  label:'완성 안내', text:'[{상호}] {이름} 고객님, 맡기신 사진이 완성되었습니다. 편하신 시간에 방문해 주세요. 감사합니다.'},
+  {key:'balance', label:'잔금 안내', text:'[{상호}] {이름} 고객님, 남은 금액은 {잔금}원입니다. 확인 부탁드립니다. 감사합니다.'},
 ];
 function smsTemplates(){
   const saved = state.smsTemplates || {};
@@ -4238,13 +4323,14 @@ function fillSms(text, c, s, what){
   const day = d ? new Date(d+'T00:00:00') : null;
   const kind = what || (s ? (['','일반','촬영','업무','특별'].includes((s.type||'').trim()) ? (s.title||'') : s.type) : '');
   const map = {
+    '상호': studioName(),
     '이름': c.name || c.motherName || '',
     '날짜': day ? `${day.getMonth()+1}월 ${day.getDate()}일(${'일월화수목금토'[day.getDay()]})` : '',
     '시간': m ? `${h<12?'오전':'오후'} ${h%12||12}시${m[2]!=='00'?` ${m[2]}분`:''}` : '',
     '촬영': String(kind).replace(/\s*촬영$/,'').trim(),
     '잔금': custContractSummary(c.key).balance.toLocaleString(),
   };
-  return text.replace(/\{(이름|날짜|시간|촬영|잔금)\}/g, (_,k)=>map[k]).replace(/ {2,}/g,' ');
+  return text.replace(/\{(상호|이름|날짜|시간|촬영|잔금)\}/g, (_,k)=>map[k]).replace(/ {2,}/g,' ');
 }
 function openSms(custKey, opt){
   const c = state.customers[custKey];
@@ -4266,7 +4352,7 @@ function openSms(custKey, opt){
     <div class="muted" id="smsInfo"></div>
     <div class="row"><button class="btn" data-x="copy">문구 복사</button><button class="btn secondary" data-x="copyphone">번호 복사</button><button class="btn secondary" data-x="app">휴대폰 문자 앱 열기</button><button class="btn secondary" data-x="log">보냈음 기록</button></div>
     <details><summary class="muted">기본 문구 바꾸기</summary><textarea id="smsTpl" rows="4" style="margin-top:6px;"></textarea>
-      <div class="muted">{이름} {날짜} {시간} {촬영} {잔금} 자리는 고객 정보로 자동으로 바뀝니다.</div><button class="btn small" data-x="savetpl" style="margin-top:6px;">기본 문구로 저장</button></details>
+      <div class="muted">{상호} {이름} {날짜} {시간} {촬영} {잔금} 자리는 고객 정보로 자동으로 바뀝니다.</div><button class="btn small" data-x="savetpl" style="margin-top:6px;">기본 문구로 저장</button></details>
   </div>`;
   document.body.appendChild(box);
   const q = x=>box.querySelector(x), info = t=>{ q('#smsInfo').textContent = t; };
@@ -4474,7 +4560,7 @@ document.getElementById('app').addEventListener('change', e=>{
 let hideMoney = false;
 try{ hideMoney = localStorage.getItem('crm_hide_money')==='1'; }catch(e){}
 function moneyTile(label, amount, delta, deltaLabel){
-  return hideMoney ? statTile(label, '••••••') : statTile(label, amount.toLocaleString()+'원', delta, deltaLabel);
+  return hideMoney || isStaff() ? statTile(label, '••••••') : statTile(label, amount.toLocaleString()+'원', delta, deltaLabel);
 }
 /* ---------- 휴대폰용 일정 목록: 가로로 넓은 표 대신 시간 순서로 보여준다 ---------- */
 function isPhone(){ return window.matchMedia('(max-width:760px)').matches; }
@@ -4484,7 +4570,7 @@ function agendaHtml(ds, withDay){
     .sort((a,b)=>((a.time||'').trim()||'99').localeCompare((b.time||'').trim()||'99'));
   const add = `<button class="btn secondary small" data-agadd="${esc(ds)}">＋ 예약</button>`;
   return `<div class="ag-day ${ds===fmtDate(new Date())?'today':''}"><span>${esc(shortDay(ds))} <span class="muted">${list.length}건</span></span>${add}</div>
-    ${list.map(s=>`<div class="ag-row"><b>${esc((s.time||'').trim()||'미정')}</b><div>${schedBlock(s)}</div></div>`).join('') || (withDay?'':'<div class="muted">잡힌 일정이 없습니다.</div>')}`;
+    ${list.map(s=>dayRow(s)).join('') || (withDay?'':'<div class="muted">잡힌 일정이 없습니다.</div>')}`;
 }
 function telLink(p, cls, label){ const n=(p||'').replace(/[^0-9+]/g,''); return n.length>=8 ? `<a class="${cls}" href="tel:${n}">${esc(label||p)}</a>` : esc(p||''); }
 document.getElementById('app').addEventListener('click', e=>{
@@ -4498,6 +4584,146 @@ document.getElementById('app').addEventListener('click', e=>{
   if(e.target.classList.contains('editor-wrap')){ editingScheduleId=null; quickAddCtx=null; render(); }
 });
 document.getElementById('logoutM').addEventListener('click', ()=>document.getElementById('logoutBtn').click());
+
+/* ---------- 하루 일정 카드 ----------
+   시간·이름·촬영·잔금만 크게 보여주고, 나머지는 카드를 눌러서 본다. 휴대폰 첫 화면과 PC 대시보드가 같이 쓴다. */
+const PLAIN_TYPES = ['','일반','촬영','업무','특별'];
+const WEEK_KO = '일월화수목금토';
+function schedName(s){ const c = state.customers[s.custKey]; return (c && (c.name||c.motherName)) || (s.custName||'').trim() || (s.title||'').trim() || '(제목없음)'; }
+function schedWork(s){
+  const name = schedName(s), type = (s.type||'').trim(), kind = PLAIN_TYPES.includes(type) ? '' : type;
+  const t = (s.title||'').trim(), title = t===name ? '' : t.replace(name,'').trim();
+  if(!title || kind.includes(title)) return kind;
+  return !kind || title.includes(kind) ? title : `${kind} · ${title}`;
+}
+function byTime(a,b){ return ((a.time||'').trim().padStart(5,'0')||'99').localeCompare((b.time||'').trim().padStart(5,'0')||'99'); }
+function dayItems(ds){
+  const t = s=>boardMinutes(s)===null ? 9999 : boardMinutes(s);
+  return schedulesOn(ds).filter(s=>!isTmSchedule(s) || boardMinutes(s)!==null).sort((a,b)=>t(a)-t(b));
+}
+function nextUp(list){ return list.find(s=>normalizeStatus(s.status)==='booked' && boardMinutes(s)!==null && isUpcoming(s)); }
+function cardColor(s){ const c = state.customers[s.custKey]; return isTmSchedule(s) ? 'var(--warning)' : (c && categoryColor(c.category)) || 'var(--series-1)'; }
+function dayCard(s, isNext){
+  const c = state.customers[s.custKey], st = normalizeStatus(s.status), meta = STATUS_META[st]||STATUS_META.booked;
+  const off = ['done','cancelled','noshow'].includes(st), sum = c && !['cancelled','noshow'].includes(st) ? custContractSummary(c.key) : null;
+  const passed = st==='booked' && isShoot(s) && !isUpcoming(s);
+  const who = [c && c.name && c.motherName, s.artist && '작가 '+s.artist].filter(Boolean).join(' · ');
+  const tel = c && normPhone(c.phone||c.phone2);
+  return `<div class="dc ${off?'is-off':''} ${st==='cancelled'||st==='noshow'?'is-cancel':''} ${isNext?'is-next':''}" style="--k:${esc(cardColor(s))}" data-opensch="${esc(s.id)}" role="button" tabindex="0">
+    <div class="dc-time">${esc((s.time||'').trim()||'미정')}</div>
+    <div class="dc-main"><div class="dc-name">${esc(schedName(s))} <small>${esc(who)}</small></div>
+      <div class="dc-work">${esc(schedWork(s))}</div>${(s.memo||'').trim()?`<div class="dc-memo">${esc(s.memo.trim())}</div>`:''}
+      <div class="dc-tags">${isNext?'<span class="dc-tag next">다음 일정</span>':''}${st!=='booked'?`<span class="dc-tag ${meta.cls}">${esc(meta.label)}</span>`:''}${sum && sum.balance>0 && !hideMoney?`<span class="dc-tag due">잔금 ${sum.balance.toLocaleString()}원</span>`:''}</div></div>
+    <div class="dc-act">${tel && tel.length>=8?`<a href="tel:${tel}" aria-label="전화">전화</a>`:''}${passed?`<button data-done="${esc(s.id)}">완료</button>`:''}</div>
+  </div>`;
+}
+function dayRow(s, day){
+  const off = ['done','cancelled','noshow'].includes(normalizeStatus(s.status));
+  return `<div class="dr ${off?'is-off':''}" data-opensch="${esc(s.id)}" role="button" tabindex="0">${day?`<span class="dr-day">${esc(shortDay(normDateStr(s.date)))}</span>`:''}<span class="dr-time">${esc((s.time||'').trim()||'미정')}</span><span class="dr-main">${esc(schedName(s))} <span>${esc(schedWork(s))}</span></span></div>`;
+}
+function dateKo(d){ return `${d.getMonth()+1}월 ${d.getDate()}일 ${WEEK_KO[d.getDay()]}요일`; }
+function relDay(ds){ const n = daysBetween(fmtDate(new Date()), ds); return ({0:'오늘',1:'내일',2:'모레','-1':'어제'})[n] || (n>0?`${n}일 뒤`:`${-n}일 전`); }
+function daySummary(items){
+  const live = items.filter(s=>!['cancelled','noshow'].includes(normalizeStatus(s.status)));
+  const done = live.filter(s=>normalizeStatus(s.status)==='done').length;
+  return `일정 <b>${live.length}</b>건${done?` · 완료 <b>${done}</b>`:''}`;
+}
+function comingUp(fromDs, days, max){
+  const to = fmtDate(addDays(new Date(fromDs+'T00:00:00'), days));
+  return state.schedules.filter(s=>{ const d = normDateStr(s.date); return d>fromDs && d<=to && !isTmSchedule(s) && normalizeStatus(s.status)==='booked'; })
+    .sort((a,b)=>normDateStr(a.date).localeCompare(normDateStr(b.date)) || (boardMinutes(a)??9999)-(boardMinutes(b)??9999)).slice(0,max);
+}
+/* 휴대폰: 프로그램을 열면 가장 먼저 보이는 하루 일정 */
+function renderPhoneDay(){
+  const ds = fmtDate(staffDay), today = fmtDate(new Date()), isToday = ds===today, items = dayItems(ds), next = isToday ? nextUp(items) : null;
+  const tm = tmRows(), calls = isToday ? tm.today.concat(tm.late) : schedulesOn(ds).filter(isTmSchedule).map(s=>({s, d:ds, st:normalizeStatus(s.status)}));
+  const open = calls.filter(x=>x.st!=='done').length, start = startOfWeek(staffDay), tmr = fmtDate(addDays(staffDay,1)), tmrItems = isToday ? dayItems(tmr) : [];
+  const after = !items.length ? comingUp(ds, 60, 1)[0] : null;
+  return `<div class="ph-day">
+    <div class="ph-head"><button id="sbPrev" aria-label="전날">‹</button>
+      <label class="ph-date"><span class="ph-rel">${esc(relDay(ds))}</span><span class="day-big">${esc(dateKo(staffDay))}</span><input type="date" id="sbDatePick" value="${ds}" aria-label="날짜 고르기"></label>
+      <button id="sbNext" aria-label="다음날">›</button></div>
+    <div class="ph-week">${weekDates(start).map(d=>{ const k = fmtDate(d), n = dayItems(k).filter(s=>!['cancelled','noshow'].includes(normalizeStatus(s.status))).length;
+      return `<button data-phday="${k}" class="${k===ds?'on':''} ${k===today?'t':''}" aria-label="${esc(dateKo(d))} ${n}건"><small>${WEEK_KO[d.getDay()]}</small><b>${d.getDate()}</b><i>${n?n+'건':''}</i></button>`; }).join('')}</div>
+    <div class="ph-sumrow"><div class="day-sum" style="margin:0;">${daySummary(items)}${open?` · 전화 <b>${open}</b>곳`:''}</div><button class="btn small secondary" id="sbToday" ${isToday?'hidden':''}>오늘로</button></div>
+    ${items.map(s=>dayCard(s, s===next)).join('') || `<div class="day-none">잡힌 일정이 없습니다.</div>${after?`<div class="ph-sec"><h3>가장 가까운 일정</h3>${dayRow(after,true)}</div>`:''}`}
+    ${isToday ? `<div class="ph-sec"><h3>내일 ${esc(shortDay(tmr))} · ${tmrItems.length}건</h3>${tmrItems.map(s=>dayRow(s)).join('')||'<div class="muted">잡힌 일정이 없습니다.</div>'}</div>` : ''}
+    ${calls.length ? `<div class="ph-sec"><h3>전화할 곳 · ${open}</h3>${calls.slice(0,5).map(tmLine).join('')}${calls.length>5?`<button class="btn secondary small" style="margin-top:8px;" data-goledger="tm">${calls.length-5}건 더 보기</button>`:''}</div>` : ''}
+    <details class="ph-sec" ${phoneMore?'open':''} id="phMore"><summary>달력 · 출생 일수 검색 · 인쇄</summary>${renderDaySidebar(staffDay)}<button class="btn secondary small" id="sbPrint">인쇄</button></details>
+    <button class="fab" data-agadd="${ds}">＋ 예약</button>
+    <div class="editor-wrap">${renderEditorPanel()}</div>
+  </div>`;
+}
+let phoneMore = false;
+/* PC 대시보드 맨 위: 오늘 일정과 앞으로 일주일 */
+function renderHero(){
+  if(isPhone()) return '';
+  const now = new Date(), ds = fmtDate(now), items = dayItems(ds), next = nextUp(items), soon = comingUp(ds, 7, 8);
+  return `<section class="panel hero"><div class="hero-head"><div><div class="day-big">${esc(dateKo(now))}</div><div class="day-sum">오늘 ${daySummary(items)}</div></div><button class="btn" data-phday="${ds}">일정표 열기</button></div>
+    <div class="hero-grid"><div class="hero-cards">${items.map(s=>dayCard(s, s===next)).join('')||'<div class="day-none">오늘 잡힌 일정이 없습니다.</div>'}</div>
+    <div class="hero-next"><h3>앞으로 7일</h3>${soon.map(s=>dayRow(s,true)).join('')||'<div class="muted">잡힌 일정이 없습니다.</div>'}</div></div></section>`;
+}
+function goDay(ds){ staffDay = new Date(ds+'T00:00:00'); syncMiniCal(); scheduleTab = 'staff'; quickAddCtx = null; if(currentView==='calendar') render(); else setView('calendar'); }
+function openSched(id){
+  const s = state.schedules.find(x=>x.id===id); if(!s) return;
+  if(currentView==='calendar'){ quickAddCtx = null; editingScheduleId = id; render(); return; }
+  editingScheduleId = id; goDay(normDateStr(s.date));
+  const w = document.querySelector('.editor-wrap'); if(w && !isPhone()) w.scrollIntoView({block:'center'});
+}
+{
+  const app = document.getElementById('app');
+  app.addEventListener('click', e=>{
+    const d = e.target.closest('[data-phday]');
+    if(d){ editingScheduleId = null; goDay(d.dataset.phday); return; }
+    const p = e.target.closest('.ph-date'); if(p){ const i = p.querySelector('input'); try{ i.showPicker(); }catch(_){ } return; }
+    const v = e.target.closest('[data-go]'); if(v){ setView(v.dataset.go); return; }
+    if(e.target.closest('a,button,input')) return;
+    const c = e.target.closest('[data-opensch]'); if(c) openSched(c.dataset.opensch);
+  });
+  app.addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.dataset && e.target.dataset.opensch) openSched(e.target.dataset.opensch); });
+  app.addEventListener('toggle', e=>{ if(e.target.id==='phMore') phoneMore = e.target.open; }, true);
+  /* 하루 일정 화면을 옆으로 밀면 전날·다음날로 넘어간다 (화면 가장자리는 휴대폰의 뒤로 가기와 겹치지 않게 뺀다) */
+  let sx = 0, sy = 0, on = false;
+  app.addEventListener('touchstart', e=>{ const t = e.touches[0]; sx = t.clientX; sy = t.clientY; on = e.touches.length===1 && !!e.target.closest('.ph-day') && !e.target.closest('.editor-wrap,.ph-sec') && sx>28 && sx<innerWidth-28; }, {passive:true});
+  app.addEventListener('touchend', e=>{ if(!on) return; on = false; const t = e.changedTouches[0], dx = t.clientX-sx;
+    if(Math.abs(dx)>70 && Math.abs(t.clientY-sy)<45){ editingScheduleId = null; goDay(fmtDate(addDays(staffDay, dx<0?1:-1))); } }, {passive:true});
+}
+
+/* ---------- 업체 이름 · 업체별 이용 (판매용) ---------- */
+function studioName(){ return (state.studioName||'').trim() || (studio && studio.name) || APP.studio; }
+function studioSettings(){
+  return `<div class="panel nc-panel blue only-phone"><button class="btn secondary" data-go="io">가져오기 / 내보내기 열기</button></div>
+  <div class="panel nc-panel blue"><span class="section-badge blue">🏠 업체 이름</span><p class="muted">문자 문구의 {상호} 자리에 들어갑니다.</p>
+    <div class="row"><input id="studioNameInput" value="${esc(studioName())}" maxlength="30" aria-label="업체 이름"><button class="btn" id="studioNameSave">저장</button></div>
+    ${studio?`<p class="muted" style="margin-bottom:0;">권한: ${studio.role==='owner'?'대표':'직원'}${studio.paid_until?` · 이용 기간: ${esc(studio.paid_until)}까지`:''}</p>`:''}</div>`;
+}
+document.getElementById('app').addEventListener('click', e=>{
+  if(e.target.id!=='studioNameSave') return;
+  const v = document.getElementById('studioNameInput').value.trim(); if(!v) return;
+  state.studioName = v; save(); render();
+});
+document.querySelectorAll('.app-name').forEach(el=>{ el.textContent = APP.studio+' 고객관리'; });
+
+/* ---------- 체험판 ---------- 가짜 고객만 보여주고, 서버와 이 기기의 저장소를 전혀 건드리지 않는다. */
+function demoState(){
+  const st = blankState(), T = new Date(), day = n=>fmtDate(addDays(T,n));
+  const P = [['김하준','이서연','만삭','성장앨범 A',890000,300000,200000],['박지우','최유진','신생아','성장앨범 B',1200000,400000,0],['이도윤','정민아','성장','백일 단품',350000,350000,0],['최서아','김보라','돌','돌앨범',780000,200000,300000],['정시우','한지민','성장','성장앨범 A',890000,890000,0],['강예린','윤소희','돌','돌잔치 스냅',450000,100000,0],['조민준','오은지','신생아','성장앨범 C',1500000,500000,500000],['윤채원','임수정','상담','',0,0,0],['한지호','','재구매','가족사진',250000,100000,0],['오수아','','재구매','증명사진',20000,20000,0]];
+  P.forEach((p,i)=>{ const key = 'no:'+String(i+1).padStart(6,'0');
+    st.customers[key] = Object.assign(blankCustomer(key, String(i+1), p[0], `010-0000-${1000+i*111}`), {motherName:p[1], category:p[2], birthDate:day(-[20,35,95,350,150,330,60,10,900,1200][i]), createdAt:addDays(T,-i*9).toISOString()});
+    if(p[4]) st.contracts.push({id:'c'+i, custKey:key, custNo:String(i+1), custName:p[0], contractNo:'', productName:p[3], contractDate:day(-i*13), manager:'김실장', total:String(p[4]), deposit:String(p[5]), interim:String(p[6])});
+  });
+  [[2,0,'10:00','백일촬영','','done','한복 추가 요청'],[4,0,'11:30','200일촬영','','booked',''],[0,0,'14:00','만삭촬영','','booked','남편분과 함께 방문'],[8,0,'16:30','가족사진','','booked','6명, 의자 준비'],[9,0,'18:00','증명사진','','booked',''],[7,0,'','일반','TM 상담 다시 전화','booked',''],[5,0,'','일반','TM 돌촬영 날짜 확인','booked',''],
+   [3,1,'10:30','돌촬영','','booked','드레스 2벌'],[1,1,'13:00','50일촬영','','booked',''],[6,2,'11:00','50일촬영','','booked',''],[5,3,'15:00','돌촬영','','booked',''],[0,5,'10:00','일반','앨범 셀렉','booked',''],[2,6,'14:00','일반','액자 수령','booked',''],[3,-3,'10:00','300일촬영','','booked',''],[6,-6,'','일반','TM 50일 안내','booked','']]
+   .forEach((x,i)=>{ const c = Object.values(st.customers)[x[0]]; st.schedules.push({id:'s'+i, custKey:c.key, custNo:c.custNo, custName:c.name, type:x[3], date:day(x[1]), time:x[2], title:x[4]||x[3], memo:x[6], content:'', status:x[5], manager:i%2?'B':'A', artist:i%3?'':'김작가', registrant:'', concepts:[], createdAt:now()}); });
+  st.records.push({id:'r1', custKey:'no:000008', custNo:'8', custName:'윤채원', date:day(-1), visitReason:'', phone:'', category:'상담', memo:'성장앨범 상담. 다음 주에 다시 연락하기로 함'});
+  st.incomes.push({id:'i1', date:day(0), category:'촬영', method:'카드', amount:'350000', memo:'백일 단품'}); st.expenses.push({id:'e1', date:day(0), account:'재료비', vendor:'인화지', amount:'80000', memo:''});
+  return normalizeState(st);
+}
+function startDemo(){
+  state = demoState(); showApp();
+  const bar = document.createElement('div'); bar.className = 'demo-bar no-print'; bar.textContent = '체험판 · 가짜 고객입니다. 입력해도 저장되지 않습니다.';
+  document.body.prepend(bar); render(); setSyncStatus('체험판');
+}
 
 /* ---------- 동적 바인딩 ---------- */
 window.__setView = setView;
@@ -4585,7 +4811,7 @@ async function checkFace(){
 async function enableFace(){
   try{
     const cred = await navigator.credentials.create({ publicKey:{
-      challenge: randBytes(32), rp:{ name:'효비스튜디오 고객관리' },
+      challenge: randBytes(32), rp:{ name:APP.studio+' 고객관리' },
       user:{ id: randBytes(16), name:'고객관리', displayName:'고객관리' },
       pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
       authenticatorSelection:{ authenticatorAttachment:'platform', userVerification:'required', residentKey:'discouraged' },
