@@ -4425,13 +4425,17 @@ function shootLine(s, btn){
   const c = state.customers[s.custKey];
   return `<div class="todo-line"><span class="todo-day">${esc(s._day||'')}${esc(s.time||'')}</span><span class="todo-main" ${c?`data-cust="${esc(c.key)}"`:''}>${esc(schedLabel(s))}</span>${btn||''}</div>`;
 }
-function isShoot(s){ return !isTmSchedule(s) && !['','일반','업무','특별'].includes((s.type||'').trim()); }
+/* 종류가 "일반"이어도 제목이 촬영이면 촬영으로 센다. 보내기·찾기·작업 같은 할 일은 뺀다. (프로그램과 알림 기능이 같은 규칙을 쓴다) */
+const SHOOT_WORD = /촬영|재촬|가족\s?사진|대가족(?!만)|[0-9]인\s?가족|단체\s?사진|졸업\s?사진|모녀\s?사진|부부\s?사진|돌\s?사진|돌\s?스냅|(^|\s)돌(\s|$)|백일|(^|[^0-9])(50|100|200|300)\s?일|만삭|신생아|본아트|증명|여권|면허증|반명|프로필/;
+const CHORE_WORD = /보내|버내|찾|작업|출력|수정|셀렉|체크|확인|안내|문의|컨셉|액자|앨범|파일|메일|카톡|문자|맡기|마무리|마감|꺼내|붙여|추가|필요|영수증|잡기|잡을|잡으|늦추|보여|만들|신청|전화|상담|촬영\s?후|없음|봐보기|돌봄|돌잔치|백일상|답례|여행|휴가|정리|주문|입금|결제|예약금|견적|배송|택배|수령|포장|점심|올리|편집|지우기|구성/;
+function typedShoot(s){ return !isTmSchedule(s) && !['','일반','업무','특별'].includes((s.type||'').trim()); }
+function isShoot(s){ const t = s.title||''; return typedShoot(s) || (!isTmSchedule(s) && ['','일반'].includes((s.type||'').trim()) && SHOOT_WORD.test(t) && !CHORE_WORD.test(t)); }
 function renderTodo(){
   const today = new Date(), t0 = fmtDate(today), t1 = fmtDate(addDays(today,1)), back = fmtDate(addDays(today,-30));
   const tm = tmRows(), tms = tm.today.filter(x=>x.st!=='done').concat(tm.late);
   const byTime = (a,b)=>(a.time||'').localeCompare(b.time||'');
   const tomorrow = schedulesOn(t1).filter(s=>isShoot(s) && normalizeStatus(s.status)==='booked').sort(byTime);
-  const stale = state.schedules.filter(s=>{ const d=normDateStr(s.date); return isShoot(s) && d<t0 && d>=back && normalizeStatus(s.status)==='booked'; })
+  const stale = state.schedules.filter(s=>{ const d=normDateStr(s.date); return typedShoot(s) && d<t0 && d>=back && normalizeStatus(s.status)==='booked'; })
     .sort((a,b)=>normDateStr(b.date).localeCompare(normDateStr(a.date)));
   const works = state.products.filter(p=>p.stage && p.stage!=='출고').map(p=>({p, n:workDays(p)})).filter(x=>x.n>=14).sort((a,b)=>b.n-a.n);
   const box = (title,n,body,more)=>`<div class="todo-box"><div class="todo-head"><b>${title}</b><span class="todo-n ${n?'on':''}">${n}</span></div>${body}${more||''}</div>`;
@@ -4599,14 +4603,15 @@ document.getElementById('logoutM').addEventListener('click', ()=>document.getEle
 const PLAIN_TYPES = ['','일반','촬영','업무','특별'];
 const WEEK_KO = '일월화수목금토';
 /* 이름이나 제목에 전화번호를 같이 적은 일정: 화면에서는 번호를 빼고 [전화] 버튼으로 쓴다 (저장된 내용은 그대로) */
-const PHONE_IN_TEXT = /(?<![0-9])01[016789][-.\s]?[0-9]{3,4}[-.\s]?[0-9]{4}(?![0-9])/g;
-function noPhone(x){ return x.replace(PHONE_IN_TEXT,' ').replace(/\s{2,}/g,' ').replace(/^[\s,\/·-]+|[\s,\/·-]+$/g,'') || x; }
-function schedTel(s){ const c = state.customers[s.custKey], own = c && normPhone(c.phone||c.phone2); return own && own.length>=8 ? own : normPhone((`${s.custName||''} ${s.title||''}`.match(PHONE_IN_TEXT)||[''])[0]); }
+const PHONE_IN_TEXT = /(^|[^0-9])(01[016789][-.\s]?[0-9]{3,4}[-.\s]?[0-9]{4})(?![0-9])/;
+function cutPhone(x){ return x.replace(new RegExp(PHONE_IN_TEXT,'g'),'$1 '); }
+function noPhone(x){ return cutPhone(x).replace(/\s{2,}/g,' ').replace(/^[\s,\/·-]+|[\s,\/·-]+$/g,'') || x; }
+function schedTel(s){ const c = state.customers[s.custKey], own = c && normPhone(c.phone||c.phone2); return own && own.length>=8 ? own : normPhone((`${s.custName||''} ${s.title||''}`.match(PHONE_IN_TEXT)||[])[2]); }
 function schedRawName(s){ const c = state.customers[s.custKey]; return (c && (c.name||c.motherName)) || (s.custName||'').trim() || (s.title||'').trim() || '(제목없음)'; }
 function schedName(s){ return noPhone(schedRawName(s)); }
 function schedWork(s){
   const name = schedRawName(s), type = (s.type||'').trim(), kind = PLAIN_TYPES.includes(type) ? '' : type;
-  const t = (s.title||'').trim(), rest = t===name ? '' : t.replace(name,'').trim(), title = rest && noPhone(rest).replace(PHONE_IN_TEXT,'').trim();
+  const t = (s.title||'').trim(), rest = t===name ? '' : t.replace(name,'').trim(), title = rest && cutPhone(noPhone(rest)).trim();
   if(!title || kind.includes(title)) return kind;
   return !kind || title.includes(kind) ? title : `${kind} · ${title}`;
 }
@@ -4649,7 +4654,7 @@ function comingUp(fromDs, days, max){
 }
 /* 하루 일정 골라 보기: 전체 · 촬영 · 증명 · 잔금 */
 let dayFilter = 'all';
-function isIdPhoto(s){ const c = state.customers[s.custKey]; return !isTmSchedule(s) && /증명|여권|반명|명함|비자/.test(`${s.type||''} ${s.title||''} ${(c&&c.category)||''}`); }
+function isIdPhoto(s){ const c = state.customers[s.custKey]; return isShoot(s) && /증명|여권|면허증|반명|명함|비자/.test(`${s.type||''} ${s.title||''} ${(c&&c.category)||''}`); }
 function owes(s){ const c = state.customers[s.custKey]; return !!c && !['cancelled','noshow'].includes(normalizeStatus(s.status)) && custContractSummary(c.key).balance>0; }
 const DAY_FILTERS = {all:()=>true, shoot:s=>isShoot(s) && !isIdPhoto(s), id:isIdPhoto, due:owes, done:s=>normalizeStatus(s.status)==='done'};
 function dayChips(items, open){
