@@ -450,6 +450,10 @@
   .demo-bar{background:var(--warning);color:#fff;text-align:center;font-size:13px;font-weight:700;padding:7px 10px;}
   .role-staff #moneyToggle,.role-staff #nav [data-view=accounting],.role-staff #nav [data-view=io]{display:none!important;}
   .only-phone{display:none;}
+  .todo-late{display:block;font-size:11px;font-weight:700;color:var(--critical);white-space:nowrap;}
+  .ph-chips{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;padding:2px;} .ph-chips::-webkit-scrollbar{display:none;}
+  .ph-chips button{flex-shrink:0;min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);font-size:14px;cursor:pointer;} .ph-chips b{color:var(--text-primary);font-size:15px;}
+  .ph-chips .due b{color:var(--critical);} .ph-chips .on{background:var(--series-1);border-color:var(--series-1);color:#fff;} .ph-chips .on b{color:#fff;}
   @media (max-width:760px){
     .only-phone{display:block;}
     .sidebar nav button[data-view=calendar]{order:-1;} .sidebar nav button[data-view=dash]{order:1;} .sidebar nav button[data-view=accounting]{order:2;} .sidebar nav button[data-view=settings]{order:3;}
@@ -465,7 +469,7 @@
     .ph-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0;} .ph-week button{border:none;background:none;border-radius:12px;padding:6px 0 7px;color:var(--text-primary);min-height:58px;}
     .ph-week small{display:block;font-size:12px;color:var(--text-secondary);} .ph-week b{display:block;font-size:17px;line-height:1.3;} .ph-week i{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--series-1);height:14px;}
     .ph-week .t b{color:var(--series-1);} .ph-week .on{background:var(--series-1);} .ph-week .on *{color:#fff!important;}
-    .ph-sumrow{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;min-height:36px;}
+    .ph-sumrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;} .ph-sumrow #sbToday{flex-shrink:0;min-height:44px;}
     .ph-sec{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:14px 0;} .ph-sec h3{margin:0 0 6px;font-size:16px;} .ph-sec>summary{font-size:15px;font-weight:600;min-height:28px;cursor:pointer;} .ph-sec .sidebar-box{border:none;padding:12px 0 0;margin:0;box-shadow:none;}
     .ph-sec .todo-line{font-size:15px;min-height:46px;} .ph-sec .todo-line input[type=checkbox]{width:24px;height:24px;}
     .fab{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:450;border:none;border-radius:28px;background:var(--series-1);color:#fff;font-size:16px;font-weight:700;padding:0 20px;height:54px;box-shadow:0 4px 14px rgba(0,0,0,.28);}
@@ -1714,7 +1718,7 @@ function fillCustList(){
   const box = document.getElementById('custList'), tbody = document.getElementById('custTbody');
   if(!box && !tbody) return;
   const all = custRows(), rows = all.slice(0, custLimit);
-  document.getElementById('custCount').textContent = `${all.length.toLocaleString()}명${custQuery||custCat ? ' 찾음' : ''}`;
+  document.getElementById('custCount').textContent = `${all.length.toLocaleString()}명${custQuery||custCat ? ' 찾음' : ''}${isNarrow() ? '' : box ? ' · 단축키 / 검색, J·K 다음·이전' : ' · 단축키 / 검색'}`;
   const parents = c=>[c.motherName,c.fatherName].filter(Boolean).join(' / ');
   const noOf = c=> c.custNo || custSeq(c) || '';
   const more = all.length>rows.length ? `<button class="btn secondary small" id="custMore">${(all.length-rows.length).toLocaleString()}명 더 보기</button>` : '';
@@ -4413,9 +4417,9 @@ function tmRows(){
   };
 }
 function tmLine(x){
-  const c = state.customers[x.s.custKey];
+  const c = state.customers[x.s.custKey], late = x.st==='done' ? 0 : daysBetween(x.d, fmtDate(new Date()));
   return `<div class="todo-line"><input type="checkbox" data-tmck="${esc(x.s.id)}" ${x.st==='done'?'checked':''} title="전화했으면 체크">
-    <span class="todo-day">${esc(shortDay(x.d))}</span><span class="todo-main ${x.st==='done'?'todo-done':''}" ${c?`data-cust="${esc(c.key)}"`:''}>${esc(schedLabel(x.s))}</span><span class="todo-tel">${c?telLink(c.phone||c.phone2,'tel'):''}</span></div>`;
+    <span class="todo-day">${esc(shortDay(x.d))}${late>0?`<b class="todo-late">${late}일 지남</b>`:''}</span><span class="todo-main ${x.st==='done'?'todo-done':''}" ${c?`data-cust="${esc(c.key)}"`:''}>${esc(noPhone(schedLabel(x.s)))}</span><span class="todo-tel">${c && (c.phone||c.phone2) ? telLink(c.phone||c.phone2,'tel') : telLink(schedTel(x.s),'tel')}</span></div>`;
 }
 function shootLine(s, btn){
   const c = state.customers[s.custKey];
@@ -4594,10 +4598,15 @@ document.getElementById('logoutM').addEventListener('click', ()=>document.getEle
    시간·이름·촬영·잔금만 크게 보여주고, 나머지는 카드를 눌러서 본다. 휴대폰 첫 화면과 PC 대시보드가 같이 쓴다. */
 const PLAIN_TYPES = ['','일반','촬영','업무','특별'];
 const WEEK_KO = '일월화수목금토';
-function schedName(s){ const c = state.customers[s.custKey]; return (c && (c.name||c.motherName)) || (s.custName||'').trim() || (s.title||'').trim() || '(제목없음)'; }
+/* 이름이나 제목에 전화번호를 같이 적은 일정: 화면에서는 번호를 빼고 [전화] 버튼으로 쓴다 (저장된 내용은 그대로) */
+const PHONE_IN_TEXT = /(?<![0-9])01[016789][-.\s]?[0-9]{3,4}[-.\s]?[0-9]{4}(?![0-9])/g;
+function noPhone(x){ return x.replace(PHONE_IN_TEXT,' ').replace(/\s{2,}/g,' ').replace(/^[\s,\/·-]+|[\s,\/·-]+$/g,'') || x; }
+function schedTel(s){ const c = state.customers[s.custKey], own = c && normPhone(c.phone||c.phone2); return own && own.length>=8 ? own : normPhone((`${s.custName||''} ${s.title||''}`.match(PHONE_IN_TEXT)||[''])[0]); }
+function schedRawName(s){ const c = state.customers[s.custKey]; return (c && (c.name||c.motherName)) || (s.custName||'').trim() || (s.title||'').trim() || '(제목없음)'; }
+function schedName(s){ return noPhone(schedRawName(s)); }
 function schedWork(s){
-  const name = schedName(s), type = (s.type||'').trim(), kind = PLAIN_TYPES.includes(type) ? '' : type;
-  const t = (s.title||'').trim(), title = t===name ? '' : t.replace(name,'').trim();
+  const name = schedRawName(s), type = (s.type||'').trim(), kind = PLAIN_TYPES.includes(type) ? '' : type;
+  const t = (s.title||'').trim(), rest = t===name ? '' : t.replace(name,'').trim(), title = rest && noPhone(rest).replace(PHONE_IN_TEXT,'').trim();
   if(!title || kind.includes(title)) return kind;
   return !kind || title.includes(kind) ? title : `${kind} · ${title}`;
 }
@@ -4613,12 +4622,12 @@ function dayCard(s, isNext){
   const off = ['done','cancelled','noshow'].includes(st), sum = c && !['cancelled','noshow'].includes(st) ? custContractSummary(c.key) : null;
   const passed = st==='booked' && isShoot(s) && !isUpcoming(s);
   const who = [c && c.name && c.motherName, s.artist && '작가 '+s.artist].filter(Boolean).join(' · ');
-  const tel = c && normPhone(c.phone||c.phone2);
+  const tel = schedTel(s);
   return `<div class="dc ${off?'is-off':''} ${st==='cancelled'||st==='noshow'?'is-cancel':''} ${isNext?'is-next':''}" style="--k:${esc(cardColor(s))}" data-opensch="${esc(s.id)}" role="button" tabindex="0">
     <div class="dc-time">${esc((s.time||'').trim()||'미정')}</div>
     <div class="dc-main"><div class="dc-name">${esc(schedName(s))} <small>${esc(who)}</small></div>
       <div class="dc-work">${esc(schedWork(s))}</div>${(s.memo||'').trim()?`<div class="dc-memo">${esc(s.memo.trim())}</div>`:''}
-      <div class="dc-tags">${isNext?'<span class="dc-tag next">다음 일정</span>':''}${st!=='booked'?`<span class="dc-tag ${meta.cls}">${esc(meta.label)}</span>`:''}${sum && sum.balance>0 && !hideMoney?`<span class="dc-tag due">잔금 ${sum.balance.toLocaleString()}원</span>`:''}</div></div>
+      <div class="dc-tags">${isNext?'<span class="dc-tag next">다음 일정</span>':''}${st!=='booked'?`<span class="dc-tag ${meta.cls}">${esc(meta.label)}</span>`:''}${sum && sum.balance>0 && !hideMoney?`<span class="dc-tag due">잔금 ${sum.balance.toLocaleString()}원</span>`:''}${sum && sum.total>0 && sum.balance<=0 && !hideMoney?'<span class="dc-tag">완납</span>':''}</div></div>
     <div class="dc-act">${tel && tel.length>=8?`<a href="tel:${tel}" aria-label="전화">전화</a>`:''}${passed?`<button data-done="${esc(s.id)}">완료</button>`:''}</div>
   </div>`;
 }
@@ -4638,12 +4647,26 @@ function comingUp(fromDs, days, max){
   return state.schedules.filter(s=>{ const d = normDateStr(s.date); return d>fromDs && d<=to && !isTmSchedule(s) && normalizeStatus(s.status)==='booked'; })
     .sort((a,b)=>normDateStr(a.date).localeCompare(normDateStr(b.date)) || (boardMinutes(a)??9999)-(boardMinutes(b)??9999)).slice(0,max);
 }
+/* 하루 일정 골라 보기: 전체 · 촬영 · 증명 · 잔금 */
+let dayFilter = 'all';
+function isIdPhoto(s){ const c = state.customers[s.custKey]; return !isTmSchedule(s) && /증명|여권|반명|명함|비자/.test(`${s.type||''} ${s.title||''} ${(c&&c.category)||''}`); }
+function owes(s){ const c = state.customers[s.custKey]; return !!c && !['cancelled','noshow'].includes(normalizeStatus(s.status)) && custContractSummary(c.key).balance>0; }
+const DAY_FILTERS = {all:()=>true, shoot:s=>isShoot(s) && !isIdPhoto(s), id:isIdPhoto, due:owes, done:s=>normalizeStatus(s.status)==='done'};
+function dayChips(items, open){
+  const live = items.filter(s=>!['cancelled','noshow'].includes(normalizeStatus(s.status)));
+  const list = [['all','전체'],['due','잔금'],['shoot','촬영'],['id','증명'],['done','완료']].filter(([k])=>k!=='due' || !hideMoney).map(([k,l])=>[k,l,live.filter(DAY_FILTERS[k]).length]).filter(([k,,n])=>k==='all' || n);
+  const btn = list.map(([k,l,n])=>`<button data-dayf="${k}" class="${k===dayFilter?'on':''} ${k==='due'?'due':''}" aria-pressed="${k===dayFilter}">${l} <b>${n}</b></button>`), at = list.some(([k])=>k==='due') ? 2 : 1;
+  if(open) btn.splice(at, 0, `<button data-tocalls="1">전화 <b>${open}</b></button>`);
+  return btn.join('');
+}
 /* 휴대폰: 프로그램을 열면 가장 먼저 보이는 하루 일정 */
 function renderPhoneDay(){
   const ds = fmtDate(staffDay), today = fmtDate(new Date()), isToday = ds===today, items = dayItems(ds), next = isToday ? nextUp(items) : null;
   const tm = tmRows(), calls = isToday ? tm.today.concat(tm.late) : schedulesOn(ds).filter(isTmSchedule).map(s=>({s, d:ds, st:normalizeStatus(s.status)}));
   const open = calls.filter(x=>x.st!=='done').length, start = startOfWeek(staffDay), tmr = fmtDate(addDays(staffDay,1)), tmrItems = isToday ? dayItems(tmr) : [];
   const after = !items.length ? comingUp(ds, 60, 1)[0] : null;
+  if(!items.some(DAY_FILTERS[dayFilter]) || (hideMoney && dayFilter==='due')) dayFilter = 'all';
+  const shown = items.filter(DAY_FILTERS[dayFilter]);
   return `<div class="ph-day">
     ${faceOffer()}
     <div class="ph-head"><button id="sbPrev" aria-label="전날">‹</button>
@@ -4651,10 +4674,10 @@ function renderPhoneDay(){
       <button id="sbNext" aria-label="다음날">›</button></div>
     <div class="ph-week">${weekDates(start).map(d=>{ const k = fmtDate(d), n = dayItems(k).filter(s=>!['cancelled','noshow'].includes(normalizeStatus(s.status))).length;
       return `<button data-phday="${k}" class="${k===ds?'on':''} ${k===today?'t':''}" aria-label="${esc(dateKo(d))} ${n}건"><small>${WEEK_KO[d.getDay()]}</small><b>${d.getDate()}</b><i>${n?n+'건':''}</i></button>`; }).join('')}</div>
-    <div class="ph-sumrow"><div class="day-sum" style="margin:0;">${daySummary(items)}${open?` · 전화 <b>${open}</b>곳`:''}</div><button class="btn small secondary" id="sbToday" ${isToday?'hidden':''}>오늘로</button></div>
-    ${items.map(s=>dayCard(s, s===next)).join('') || `<div class="day-none">잡힌 일정이 없습니다.</div>${after?`<div class="ph-sec"><h3>가장 가까운 일정</h3>${dayRow(after,true)}</div>`:''}`}
+    <div class="ph-sumrow"><div class="ph-chips">${dayChips(items, open)}</div><button class="btn small secondary" id="sbToday" ${isToday?'hidden':''}>오늘로</button></div>
+    ${shown.map(s=>dayCard(s, s===next)).join('') || `<div class="day-none">잡힌 일정이 없습니다.</div>${after?`<div class="ph-sec"><h3>가장 가까운 일정</h3>${dayRow(after,true)}</div>`:''}`}
     ${isToday ? `<div class="ph-sec"><h3>내일 ${esc(shortDay(tmr))} · ${tmrItems.length}건</h3>${tmrItems.map(s=>dayRow(s)).join('')||'<div class="muted">잡힌 일정이 없습니다.</div>'}</div>` : ''}
-    ${calls.length ? `<div class="ph-sec"><h3>전화할 곳 · ${open}</h3>${calls.slice(0,5).map(tmLine).join('')}${calls.length>5?`<button class="btn secondary small" style="margin-top:8px;" data-goledger="tm">${calls.length-5}건 더 보기</button>`:''}</div>` : ''}
+    ${calls.length ? `<div class="ph-sec" id="phCalls"><h3>전화할 곳 · ${open}</h3>${calls.slice(0,5).map(tmLine).join('')}${calls.length>5?`<button class="btn secondary small" style="margin-top:8px;" data-goledger="tm">${calls.length-5}건 더 보기</button>`:''}</div>` : ''}
     <details class="ph-sec" ${phoneMore?'open':''} id="phMore"><summary>달력 · 출생 일수 검색 · 인쇄</summary>${renderDaySidebar(staffDay)}<button class="btn secondary small" id="sbPrint">인쇄</button></details>
     <button class="fab" data-agadd="${ds}">＋ 예약</button>
     <div class="editor-wrap">${renderEditorPanel()}</div>
@@ -4669,7 +4692,7 @@ function renderHero(){
     <div class="hero-grid"><div class="hero-cards">${items.map(s=>dayCard(s, s===next)).join('')||'<div class="day-none">오늘 잡힌 일정이 없습니다.</div>'}</div>
     <div class="hero-next"><h3>앞으로 7일</h3>${soon.map(s=>dayRow(s,true)).join('')||'<div class="muted">잡힌 일정이 없습니다.</div>'}</div></div></section>`;
 }
-function goDay(ds){ staffDay = new Date(ds+'T00:00:00'); syncMiniCal(); scheduleTab = 'staff'; quickAddCtx = null; if(currentView==='calendar') render(); else setView('calendar'); }
+function goDay(ds){ dayFilter = 'all'; staffDay = new Date(ds+'T00:00:00'); syncMiniCal(); scheduleTab = 'staff'; quickAddCtx = null; if(currentView==='calendar') render(); else setView('calendar'); }
 function openSched(id){
   const s = state.schedules.find(x=>x.id===id); if(!s) return;
   if(currentView==='calendar'){ quickAddCtx = null; editingScheduleId = id; render(); return; }
@@ -4682,6 +4705,8 @@ function openSched(id){
     const d = e.target.closest('[data-phday]');
     if(d){ editingScheduleId = null; goDay(d.dataset.phday); return; }
     const p = e.target.closest('.ph-date'); if(p){ const i = p.querySelector('input'); try{ i.showPicker(); }catch(_){ } return; }
+    const f = e.target.closest('[data-dayf]'); if(f){ dayFilter = f.dataset.dayf; render(); return; }
+    if(e.target.closest('[data-tocalls]')){ document.getElementById('phCalls').scrollIntoView({behavior:'smooth',block:'start'}); return; }
     const v = e.target.closest('[data-go]'); if(v){ setView(v.dataset.go); return; }
     if(e.target.closest('a,button,input')) return;
     const c = e.target.closest('[data-opensch]'); if(c) openSched(c.dataset.opensch);
@@ -4690,10 +4715,27 @@ function openSched(id){
   app.addEventListener('toggle', e=>{ if(e.target.id==='phMore') phoneMore = e.target.open; }, true);
   /* 하루 일정 화면을 옆으로 밀면 전날·다음날로 넘어간다 (화면 가장자리는 휴대폰의 뒤로 가기와 겹치지 않게 뺀다) */
   let sx = 0, sy = 0, on = false;
-  app.addEventListener('touchstart', e=>{ const t = e.touches[0]; sx = t.clientX; sy = t.clientY; on = e.touches.length===1 && !!e.target.closest('.ph-day') && !e.target.closest('.editor-wrap,.ph-sec') && sx>28 && sx<innerWidth-28; }, {passive:true});
+  app.addEventListener('touchstart', e=>{ const t = e.touches[0]; sx = t.clientX; sy = t.clientY; on = e.touches.length===1 && !!e.target.closest('.ph-day') && !e.target.closest('.editor-wrap,.ph-sec,.ph-chips') && sx>28 && sx<innerWidth-28; }, {passive:true});
   app.addEventListener('touchend', e=>{ if(!on) return; on = false; const t = e.changedTouches[0], dx = t.clientX-sx;
     if(Math.abs(dx)>70 && Math.abs(t.clientY-sy)<45){ editingScheduleId = null; goDay(fmtDate(addDays(staffDay, dx<0?1:-1))); } }, {passive:true});
 }
+
+/* ---------- PC 단축키 ----------
+   / 고객 검색 · J 다음 고객 · K 이전 고객. 한글 입력 상태에서도 되도록 글자가 아니라 자판 위치로 본다. */
+document.addEventListener('keydown', e=>{
+  if(e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.isComposing || isPhone() || faceLocked || newCustomerFlow) return;
+  if(document.getElementById('appShell').hidden || document.getElementById('loginOverlay').style.display==='flex' || document.getElementById('smsModal')) return;
+  const a = document.activeElement;
+  if(a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))){ if(e.key==='Escape' && a.id==='searchBox') a.blur(); return; }
+  if(e.code==='Slash'){
+    if(editingScheduleId || quickAddCtx || formTouched) return;
+    e.preventDefault(); if(!document.getElementById('searchBox')) setView('customers');
+    const q = document.getElementById('searchBox'); if(q){ q.focus(); q.select(); }
+  } else if((e.code==='KeyJ' || e.code==='KeyK') && currentView==='detail'){
+    const list = [...document.querySelectorAll('#custList [data-key]')], i = list.findIndex(x=>x.dataset.key===currentCustKey), to = list[i<0 ? 0 : i+(e.code==='KeyJ'?1:-1)];
+    if(to){ e.preventDefault(); openFromList(to.dataset.key); }
+  }
+});
 
 /* ---------- 업체 이름 · 업체별 이용 (판매용) ---------- */
 function studioName(){ return (state.studioName||'').trim() || (studio && studio.name) || APP.studio; }
