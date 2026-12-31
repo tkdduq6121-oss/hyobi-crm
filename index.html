@@ -480,6 +480,7 @@
   <form id="loginForm" class="panel" style="width:320px;max-width:90vw;">
     <h2 style="margin:0 0 4px;font-size:18px;"><span class="app-name">고객관리</span></h2>
     <p class="muted" style="margin:0 0 16px;">로그인 후 이용할 수 있습니다.</p>
+    <div id="homeNote" class="note" style="display:none;margin-bottom:12px;">처음 한 번만 로그인하면 다음부터는 바로 열립니다. 로그인한 뒤 얼굴·지문으로 열기도 켤 수 있습니다.</div>
     <div id="kakaoNote" class="note" style="display:none;margin-bottom:12px;">카카오톡 안에서는 로그인이 유지되지 않을 수 있습니다. <a>기본 브라우저로 열기</a></div>
     <div class="field" style="margin-bottom:10px;"><label>이메일</label><input type="email" id="loginEmail" name="username" autocomplete="username" autocapitalize="none" required></div>
     <div class="field" style="margin-bottom:14px;"><label>비밀번호</label><input type="password" id="loginPassword" name="password" autocomplete="current-password" required></div>
@@ -4644,6 +4645,7 @@ function renderPhoneDay(){
   const open = calls.filter(x=>x.st!=='done').length, start = startOfWeek(staffDay), tmr = fmtDate(addDays(staffDay,1)), tmrItems = isToday ? dayItems(tmr) : [];
   const after = !items.length ? comingUp(ds, 60, 1)[0] : null;
   return `<div class="ph-day">
+    ${faceOffer()}
     <div class="ph-head"><button id="sbPrev" aria-label="전날">‹</button>
       <label class="ph-date"><span class="ph-rel">${esc(relDay(ds))}</span><span class="day-big">${esc(dateKo(staffDay))}</span><input type="date" id="sbDatePick" value="${ds}" aria-label="날짜 고르기"></label>
       <button id="sbNext" aria-label="다음날">›</button></div>
@@ -4810,7 +4812,7 @@ function randBytes(n){ return crypto.getRandomValues(new Uint8Array(n)); }
 async function checkFace(){
   try{ faceAvailable = !!(window.isSecureContext && /^https?:$/.test(location.protocol) && window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }
   catch(e){ faceAvailable = false; }
-  if(faceAvailable && syncActive && currentView==='dash' && !lsGet(FACE_KEY) && canRefreshView()) render();
+  if(faceAvailable && syncActive && ['dash','calendar'].includes(currentView) && !lsGet(FACE_KEY) && canRefreshView()) render();
 }
 async function enableFace(){
   try{
@@ -4827,7 +4829,7 @@ async function enableFace(){
     console.warn(e);
     alert(`${FACE_NAME} 등록이 취소되었거나 되지 않았습니다.`);
   }
-  if(currentView==='dash' || currentView==='settings') render();
+  if(['dash','settings','calendar'].includes(currentView)) render();
 }
 async function askFace(){
   if(faceAbort) faceAbort.abort();
@@ -4952,6 +4954,8 @@ if(/KAKAOTALK/i.test(navigator.userAgent)){
   const n = document.getElementById('kakaoNote'); n.style.display = 'block';
   n.querySelector('a').href = 'kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
 }
+/* 홈 화면 아이콘으로 연 앱은 Safari와 저장 공간이 달라 처음 한 번은 다시 로그인해야 한다 */
+if(window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) document.getElementById('homeNote').style.display = 'block';
 document.getElementById('loginEmail').value = lsGet(EMAIL_KEY);
 if(sb && sb.auth.onAuthStateChange) sb.auth.onAuthStateChange(ev=>{
   /* 서버가 로그인을 정말로 끝낸 경우에만 로그인 화면으로 보낸다 */
