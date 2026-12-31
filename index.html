@@ -70,6 +70,32 @@
   .panel h3{margin:0 0 14px;font-size:14.5px;color:var(--text-primary);}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+  /* 고객 상세: 결제 현황 */
+  .pay-box{display:grid;grid-template-columns:minmax(190px,auto) 1fr;gap:10px 28px;align-items:center;background:var(--surface-1);border:1px solid var(--border);border-left:6px solid var(--muted);border-radius:12px;padding:16px 20px;margin-bottom:14px;}
+  .pay-box.due{border-left-color:var(--critical);} .pay-box.ok{border-left-color:var(--good);} .pay-box.over{border-left-color:var(--warning);}
+  .pay-k{font-size:13px;font-weight:600;color:var(--text-secondary);}
+  .pay-v{font-size:30px;font-weight:800;line-height:1.25;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .due .pay-v,.pay-due{color:var(--critical);} .ok .pay-v,.pay-ok{color:var(--good);} .over .pay-v,.pay-over{color:var(--warning);}
+  .pay-bar{height:10px;border-radius:5px;background:var(--ring);overflow:hidden;} .pay-bar i{display:block;height:100%;background:var(--good);}
+  .pay-sums{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:10px;} .pay-sums div{font-size:12.5px;color:var(--text-secondary);}
+  .pay-sums b{display:block;font-size:17px;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .pay-list{border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px;}
+  .pay-row{display:grid;grid-template-columns:minmax(150px,1.6fr) repeat(4,minmax(82px,1fr)) 78px 52px;gap:4px 14px;align-items:center;padding:12px 16px;border-top:1px solid var(--border);}
+  .pay-row:first-child{border-top:none;} .pay-row.head{padding:8px 16px;background:var(--ring);font-size:12px;font-weight:600;color:var(--text-secondary);}
+  .pay-row .m{text-align:right;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;} .pay-row.head .m{font-size:12px;}
+  .pay-row .m.bal{font-size:17px;font-weight:800;} .pay-row .m.zero{color:var(--muted);} .pay-row .m::before{display:none;}
+  .pay-name{font-size:15px;font-weight:700;} .pay-sub{font-size:12px;color:var(--text-secondary);margin-top:2px;}
+  .pay-tag{display:inline-block;text-align:center;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:20px;border:1px solid currentColor;white-space:nowrap;}
+  details.pay-more{border:1px solid var(--border);border-radius:12px;margin-bottom:10px;padding:0 16px;} details.pay-more>summary{cursor:pointer;padding:12px 0;font-size:13.5px;font-weight:700;} details.pay-more[open]{padding-bottom:14px;}
+  td.pay-n,th.pay-n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;} td.pay-n b{font-size:15px;}
+  .pay-wrap{container-type:inline-size;}
+  @container (max-width:680px){
+    .pay-box{grid-template-columns:1fr;padding:14px 16px;} .pay-v{font-size:28px;} .pay-sums{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;}
+    .pay-row.head{display:none;} .pay-row{grid-template-columns:1fr 1fr;padding:12px 14px;} .pay-row>:first-child{grid-column:1/-1;}
+    .pay-row .m{display:flex;justify-content:space-between;gap:8px;} .pay-row .m::before{display:inline;content:attr(data-k);font-size:12.5px;font-weight:400;color:var(--text-secondary);}
+    .pay-row .m.bal{grid-column:1/-1;border-top:1px dashed var(--border);padding-top:6px;margin-top:2px;}
+    .pay-row>:last-child{text-align:right;}
+  }
   .stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:16px;}
   .stat-tile{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(11,11,11,.03);}
   .stat-label{font-size:12px;color:var(--text-secondary);margin-bottom:8px;}
@@ -1491,6 +1517,38 @@ function summarizeContracts(rows){
   const paid = rows.reduce((s,r)=>s+(parseFloat(r.deposit)||0)+(parseFloat(r.interim)||0),0);
   return { products, total, paid, balance: total-paid, count: rows.length };
 }
+/* 고객 상세: 잔금을 가장 크게, 계약별 결제 내역을 바로 아래에 보여준다 */
+function payState(total, paid){
+  const bal = total-paid;
+  if(!total && !paid) return {cls:'', tag:'금액 없음', bal};
+  if(bal>0) return {cls:'due', tag: paid>0?'일부 결제':'미납', bal};
+  if(bal<0) return {cls:'over', tag:'금액 확인', bal};
+  return {cls:'ok', tag:'완납', bal};
+}
+function payTag(p){ return `<span class="pay-tag ${p.cls?'pay-'+p.cls:'muted'}">${p.tag}</span>`; }
+function payPanel(rows){
+  if(!rows.length) return `<div class="pay-wrap"><div class="pay-box"><div><div class="pay-k">결제 현황</div><div style="font-size:17px;font-weight:700;">계약 없음</div></div><div class="muted">아래 [계약 추가]에서 상품과 금액을 입력하면 잔금이 여기에 크게 보입니다.</div></div></div>`;
+  const n = v=>parseFloat(v)||0, won = v=>v.toLocaleString()+'원';
+  const sum = summarizeContracts(rows), dep = rows.reduce((s,r)=>s+n(r.deposit),0), mid = rows.reduce((s,r)=>s+n(r.interim),0);
+  const p = payState(sum.total, sum.paid), pct = sum.total>0 ? Math.max(0,Math.min(100,Math.floor(sum.paid/sum.total*100))) : 0;
+  const head = {due:['받을 잔금',won(p.bal)], ok:['결제 현황','완납'], over:['총액보다 더 받은 금액',won(-p.bal)], '':['결제 현황','금액 미입력']}[p.cls];
+  const money = (k,v)=>`<div class="m ${v?'':'zero'}" data-k="${k}">${v.toLocaleString()}</div>`;
+  return `<div class="pay-wrap"><div class="pay-box ${p.cls}">
+      <div><div class="pay-k">${head[0]}</div><div class="pay-v">${head[1]}</div></div>
+      <div>${sum.total>0?`<div class="pay-bar" title="${pct}% 결제"><i style="width:${pct}%"></i></div>`:''}
+        <div class="pay-sums"><div>총액<b>${won(sum.total)}</b></div><div>선금<b>${won(dep)}</b></div><div>중도금<b>${won(mid)}</b></div><div>받은 금액${sum.total>0?` (${pct}%)`:''}<b>${won(sum.paid)}</b></div></div></div>
+    </div>
+    <div class="pay-list">
+      <div class="pay-row head"><div>계약 ${rows.length}건</div><div class="m">총액</div><div class="m">선금</div><div class="m">중도금</div><div class="m">잔금</div><div></div><div style="visibility:hidden;">삭제</div></div>
+      ${rows.map(r=>{
+        const q = payState(n(r.total), n(r.deposit)+n(r.interim));
+        const sub = [r.contractDate, r.manager&&'담당 '+r.manager, r.contractNo&&'계약번호 '+r.contractNo, (r.options||[]).length&&'옵션 '+r.options.join(', '), r.shipItem&&'출고 '+r.shipItem, r.shipDueDate&&'출고예정 '+r.shipDueDate].filter(Boolean).join(' · ');
+        return `<div class="pay-row"><div><div class="pay-name">${esc(r.productName||'(상품명 없음)')}${r.rework?' <span class="badge" style="background:var(--critical);color:#fff;">재작업</span>':''}</div><div class="pay-sub">${esc(sub)}</div></div>
+          ${money('총액',n(r.total))}${money('선금',n(r.deposit))}${money('중도금',n(r.interim))}<div class="m bal ${q.cls?'pay-'+q.cls:'zero'}" data-k="잔금">${q.bal.toLocaleString()}</div>
+          <div>${payTag(q)}</div><div><button class="btn secondary small" data-delcon="${esc(r.id)}">삭제</button></div></div>`;
+      }).join('')}
+    </div></div>`;
+}
 function custContractSummary(custKey){ return summarizeContracts(state.contracts.filter(c=>c.custKey===custKey)); }
 function groupByCust(list){
   const m = new Map();
@@ -1755,23 +1813,8 @@ function renderDetailBody(){
 
     <div class="panel nc-panel green" id="sec-contract" style="margin-bottom:18px;">
       <span class="section-badge green">📋 계약관리</span>
-      <div class="stat-row" style="margin-bottom:14px;">
-        ${statTile('계약 건수', sum.count.toLocaleString()+'건')}
-        ${statTile('상품', sum.products.length? esc(sum.products.join(', ')) : '-')}
-        ${statTile('총 계약금액', sum.total.toLocaleString()+'원')}
-        ${statTile('결제금액(선금+중도금)', sum.paid.toLocaleString()+'원')}
-        ${statTile('잔금', sum.balance.toLocaleString()+'원')}
-      </div>
-      <div class="panel" style="margin:0 0 14px;">
-        <h3 style="margin:0 0 8px;font-size:13px;">미계약 사유 (아직 계약이 없는 경우)</h3>
-        <div class="row">
-          <input id="noContractInput" value="${esc(c.noContractReason||'')}" list="noContractReasonOptions" placeholder="예: 가격, 일정 미스매치 등" style="width:220px;">
-          <datalist id="noContractReasonOptions">${listFor('noContractReasons').map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
-          <button class="btn secondary small" id="noContractSaveBtn">저장</button>
-        </div>
-      </div>
-      <div class="panel" style="margin:0 0 14px;">
-        <h3 style="margin:0 0 10px;font-size:13px;">계약 추가</h3>
+      ${payPanel(contractRows)}
+      <details class="pay-more" ${contractRows.length?'':'open'}><summary>+ 계약 추가</summary>
         <form id="contractForm" class="grid">
           <div class="field"><label>상품명</label><input name="productName" required list="packageOptions"></div>
           <datalist id="packageOptions">${listFor('packages').map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
@@ -1794,12 +1837,14 @@ function renderDetailBody(){
           <div class="field" style="grid-column:1/-1;"><label>출고메모</label><textarea name="shipMemo"></textarea></div>
           <div><button class="btn" type="submit">계약 추가</button></div>
         </form>
-      </div>
-      <div class="tablewrap"><table><thead><tr><th>계약일</th><th>상품명</th><th>재작업</th><th>옵션상품</th><th>총액</th><th>선금</th><th>중도금</th><th>잔금</th><th>담당</th><th>계약번호</th><th>출고항목</th><th>출고예정일</th><th></th></tr></thead>
-      <tbody>${contractRows.map(r=>{
-        const balance = (parseFloat(r.total)||0)-(parseFloat(r.deposit)||0)-(parseFloat(r.interim)||0);
-        return `<tr><td>${esc(r.contractDate)}</td><td>${esc(r.productName)}</td><td>${r.rework?'<span class="badge" style="background:var(--critical);color:#fff;">재작업</span>':''}</td><td>${esc((r.options||[]).join(', '))}</td><td>${num(r.total)}</td><td>${num(r.deposit)}</td><td>${num(r.interim)}</td><td>${balance.toLocaleString()}</td><td>${esc(r.manager)}</td><td>${esc(r.contractNo)}</td><td>${esc(r.shipItem)}</td><td>${esc(r.shipDueDate)}</td><td><button class="btn secondary small" data-delcon="${esc(r.id)}">삭제</button></td></tr>`;
-      }).join('')||`<tr><td colspan="13" class="muted">계약 이력이 없습니다.</td></tr>`}</tbody></table></div>
+      </details>
+      <details class="pay-more" ${!contractRows.length && c.noContractReason?'open':''}><summary>미계약 사유 (아직 계약이 없는 경우)</summary>
+        <div class="row">
+          <input id="noContractInput" value="${esc(c.noContractReason||'')}" list="noContractReasonOptions" placeholder="예: 가격, 일정 미스매치 등" style="width:220px;">
+          <datalist id="noContractReasonOptions">${listFor('noContractReasons').map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+          <button class="btn secondary small" id="noContractSaveBtn">저장</button>
+        </div>
+      </details>
     </div>
 
     <div class="panel nc-panel green" id="sec-product" style="margin-bottom:18px;">
@@ -2999,11 +3044,11 @@ function renderLedgerUnpaid(){
     ${statTile('미수금 고객 수', rows.length.toLocaleString()+'명')}
     ${statTile('미수금 합계', totalBalance.toLocaleString()+'원')}
   </div>
-  <div class="tablewrap"><table><thead><tr><th>계약일</th><th>고객명</th><th>휴대폰</th><th>상품명</th><th>총액</th><th>결제액</th><th>잔금</th><th></th></tr></thead>
+  <div class="tablewrap"><table><thead><tr><th>계약일</th><th>고객명</th><th>휴대폰</th><th>상품명</th><th class="pay-n">총액</th><th class="pay-n">결제액</th><th class="pay-n">잔금</th><th></th></tr></thead>
   <tbody>${rows.map(r=>{
     const cust = state.customers[r.custKey];
     const paid = (parseFloat(r.deposit)||0)+(parseFloat(r.interim)||0);
-    return `<tr><td>${esc(r.contractDate)}</td><td>${esc(r.custName||(cust&&cust.name)||'')}</td><td>${esc((cust&&cust.phone)||'')}</td><td>${esc(r.productName)}</td><td>${num(r.total)}</td><td>${num(paid)}</td><td style="color:var(--critical);font-weight:700;">${contractBalance(r).toLocaleString()}</td><td>${cust?`<button class="btn secondary small" data-ledgergoto="${esc(r.custKey)}">고객상세</button>`:''}</td></tr>`;
+    return `<tr><td>${esc(r.contractDate)}</td><td>${esc(r.custName||(cust&&cust.name)||'')}</td><td>${esc((cust&&cust.phone)||'')}</td><td>${esc(r.productName)}</td><td class="pay-n">${num(r.total)}</td><td class="pay-n">${num(paid)}</td><td class="pay-n pay-due"><b>${contractBalance(r).toLocaleString()}</b></td><td>${cust?`<button class="btn secondary small" data-ledgergoto="${esc(r.custKey)}">고객상세</button>`:''}</td></tr>`;
   }).join('')||`<tr><td colspan="8" class="muted">미수금이 있는 고객이 없습니다.</td></tr>`}</tbody></table></div>`;
 }
 function renderLedgerRework(){
@@ -3026,12 +3071,12 @@ function renderLedgerPaid(){
     ${statTile('총 계약금액', totalAll.toLocaleString()+'원')}
     ${statTile('총 결제금액', totalPaid.toLocaleString()+'원')}
   </div>
-  <div class="tablewrap"><table><thead><tr><th>계약일</th><th>고객명</th><th>휴대폰</th><th>상품명</th><th>총액</th><th>결제액</th><th>잔금</th><th>완납여부</th><th></th></tr></thead>
+  <div class="tablewrap"><table><thead><tr><th>계약일</th><th>고객명</th><th>휴대폰</th><th>상품명</th><th class="pay-n">총액</th><th class="pay-n">결제액</th><th class="pay-n">잔금</th><th>완납여부</th><th></th></tr></thead>
   <tbody>${rows.map(r=>{
     const cust = state.customers[r.custKey];
     const paid = (parseFloat(r.deposit)||0)+(parseFloat(r.interim)||0);
     const bal = contractBalance(r);
-    return `<tr><td>${esc(r.contractDate)}</td><td>${esc(r.custName||(cust&&cust.name)||'')}</td><td>${esc((cust&&cust.phone)||'')}</td><td>${esc(r.productName)}</td><td>${num(r.total)}</td><td>${num(paid)}</td><td>${bal.toLocaleString()}</td><td>${bal<=0?'✅ 완납':'미납'}</td><td>${cust?`<button class="btn secondary small" data-ledgergoto="${esc(r.custKey)}">고객상세</button>`:''}</td></tr>`;
+    return `<tr><td>${esc(r.contractDate)}</td><td>${esc(r.custName||(cust&&cust.name)||'')}</td><td>${esc((cust&&cust.phone)||'')}</td><td>${esc(r.productName)}</td><td class="pay-n">${num(r.total)}</td><td class="pay-n">${num(paid)}</td><td class="pay-n ${bal>0?'pay-due':''}"><b>${bal.toLocaleString()}</b></td><td>${payTag(payState(parseFloat(r.total)||0, paid))}</td><td>${cust?`<button class="btn secondary small" data-ledgergoto="${esc(r.custKey)}">고객상세</button>`:''}</td></tr>`;
   }).join('')||`<tr><td colspan="9" class="muted">등록된 계약이 없습니다.</td></tr>`}</tbody></table></div>`;
 }
 function renderLedgerScheduleList(){
